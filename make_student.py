@@ -1,12 +1,20 @@
 
-from transformers import AutoModelForMaskedLM, AutoConfig, AutoTokenizer
+from transformers import EsmForMaskedLM, EsmModel, AutoModelForMaskedLM, AutoConfig, AutoTokenizer
+from utils.custom_esm_modeling import CustomEsmForMaskedLM
 import torch
 import copy
 
 def make_student(teacher_name, layer_to_remove):
-    teacher = AutoModelForMaskedLM.from_pretrained(teacher_name, trust_remote_code=True)
-    config = AutoConfig.from_pretrained(teacher_name, trust_remote_code=True)
-    tokeniser = AutoTokenizer.from_pretrained(teacher_name, trust_remote_code=True)
+    #teacher = AutoModelForMaskedLM.from_pretrained(teacher_name, trust_remote_code=True)
+    #config = AutoConfig.from_pretrained(teacher_name, trust_remote_code=True)
+    #tokeniser = AutoTokenizer.from_pretrained(teacher_name, trust_remote_code=True)
+
+    teacher = CustomEsmForMaskedLM.from_pretrained(teacher_name)
+    tokeniser = AutoTokenizer.from_pretrained(teacher_name)
+    config = AutoConfig.from_pretrained(teacher_name)
+
+    # Access base transformer backbone
+    backbone: EsmModel = teacher.esm   # This is the "ESMTransformer"
 
     print(type(teacher))                 # Custom model class
     print(teacher.base_model.encoder)    # May have custom encoder block

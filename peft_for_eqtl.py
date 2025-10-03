@@ -15,7 +15,7 @@ import time
 from peft import get_peft_model, LoraConfig, TaskType
 from evaluate import load
 from sklearn.metrics import roc_auc_score
-from scipy.special import softmax
+from scipy.special import softmax, expit
 from sklearn.metrics import confusion_matrix
 
 # Empty cache
@@ -41,7 +41,7 @@ NUM_EPOCHS = 50
 DATASET_NAME = 'eQTL'
 
 # Load tokeniser
-tokeniser = AutoTokenizer.from_pretrained(MODEL_PATH, trust_remote_code=True) #, token=HF_TOKEN)
+tokeniser = AutoTokenizer.from_pretrained(MODEL_PATH) #, trust_remote_code=True) #, token=HF_TOKEN)
 # Tokenise training sequences
 def tokenise(seq):
     return tokeniser(seq, padding=True, truncation=True, max_length=MAX_LEN, return_tensors='pt')
@@ -157,9 +157,17 @@ f1 = load("f1")
 
 def compute_metrics(eval_pred):
     logits, labels = eval_pred
-    preds = np.argmax(logits, axis=-1)
-    probabilities = softmax(logits, axis=-1)[:, 1] # probability for class 1
-    auroc = roc_auc_score(labels, probabilities)  # using sklearn
+
+    if logits.ndim == 1:
+        probabilities = expit(logits)  # sigmoid to get probability for class 1
+        preds = (probabilities >= 0.5).astype(int)
+    else:
+        # standard multi-class case
+        preds = np.argmax(logits, axis=-1)
+        probabilities = softmax(logits, axis=-1)[:, 1]
+
+    auroc = roc_auc_score(labels, probabilities)
+
     return {
         "accuracy": accuracy.compute(predictions=preds, references=labels)["accuracy"],
         "precision": precision.compute(predictions=preds, references=labels, average="weighted")["precision"],

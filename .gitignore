@@ -7,7 +7,9 @@ __pycache__/
 *.so
 
 # Distribution / packaging
+.idea
 .Python
+logs/
 aux/
 data/
 InstaDeepAI/
