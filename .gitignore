@@ -205,3 +205,17 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Genome files
+*.fa
+*.fa.fai
+
+# Model files
+*.safetensors
+*.pt
+
+# Neuron cache
+alphagenome/neuron_cache/*
+
+# Large embeddings files
+alphagenome/embeddings/*
